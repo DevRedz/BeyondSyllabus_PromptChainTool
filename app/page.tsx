@@ -8,6 +8,7 @@ type Row = {
   id: string;
   name: string;
   description: string;
+  source_llm_call_id: string | null;
   prompt_chain_steps: { count: number }[];
   ai_generated_media: { count: number }[];
 };
@@ -21,7 +22,7 @@ export default async function Home({
   const flash = await searchParams;
   const { data: chains, error } = await db
     .from("prompt_chains")
-    .select("id, name, description, prompt_chain_steps(count), ai_generated_media(count)")
+    .select("id, name, description, source_llm_call_id, prompt_chain_steps(count), ai_generated_media(count)")
     .order("created_at", { ascending: false })
     .returns<Row[]>();
 
@@ -41,7 +42,9 @@ export default async function Home({
             {chains?.map((chain) => (
               <li key={chain.id}>
                 <Link href={`/chains/${chain.id}`} className="card">
-                  <strong>{chain.name}</strong>
+                  <strong>
+                    {chain.name} {chain.source_llm_call_id && <span className="badge running">replay</span>}
+                  </strong>
                   <span>{chain.description}</span>
                   <small>
                     {chain.prompt_chain_steps[0]?.count ?? 0} steps ·{" "}

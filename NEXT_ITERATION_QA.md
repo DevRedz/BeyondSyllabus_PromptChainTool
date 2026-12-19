@@ -38,6 +38,11 @@ Staff can't use it to test the prompts Beyond Syllabus actually runs.
 
 ## MUST-DO for the next iteration (in order)
 
+> **Status (Dec 19):** #1, #2 and #3 are built and tested end to end against a
+> local Postgres with both apps' migrations. #3 also brings part of #4
+> (structured output format and max output tokens per step). Still to do: PDF
+> input for chain runs, a shared model registry (#5), and new starter chains (#6).
+
 ### 1. Log every LLM call in the consumer app (shared Supabase)
 Add an `llm_calls` table, written **server-side** at all 4 call sites. Wrap
 them in one helper so new calls get logged automatically.
