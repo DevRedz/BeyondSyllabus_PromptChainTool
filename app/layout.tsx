@@ -20,6 +20,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="top">
           <Link href="/" className="brand">Beyond Syllabus · Prompt Chains</Link>
+          <nav className="nav">
+            <Link href="/">Chains</Link>
+            <Link href="/calls">Consumer calls</Link>
+          </nav>
           <ThemeSelect />
         </header>
         <main>{children}</main>

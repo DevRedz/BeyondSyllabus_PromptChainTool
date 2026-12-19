@@ -112,6 +112,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
           imageUrl: step.include_image ? imageUrl : undefined,
           temperature,
           reasoningEffort: model.reasoning_effort,
+          maxOutputTokens: step.max_output_tokens,
+          textFormat: step.text_format,
         },
         signal,
       );
@@ -120,6 +122,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
         ...record,
         temperature: result.temperature,
         response_text: result.text,
+        input_tokens: result.inputTokens,
+        output_tokens: result.outputTokens,
         duration_ms: Date.now() - started,
       });
       if (error) throw new Error(`Could not save the response: ${error.message}`);

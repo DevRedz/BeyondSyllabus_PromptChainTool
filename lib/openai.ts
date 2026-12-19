@@ -7,10 +7,13 @@ type Request = {
   imageUrl?: string;
   temperature: number | null;
   reasoningEffort: string | null;
+  maxOutputTokens?: number | null;
+  textFormat?: Record<string, unknown> | null;
 };
 
 type ApiResponse = {
   error?: { message?: string; param?: string };
+  usage?: { input_tokens?: number; output_tokens?: number };
   output?: Array<{ content?: Array<{ type?: string; text?: string; refusal?: string }> }>;
 };
 
@@ -32,6 +35,8 @@ export async function generateText(request: Request, signal: AbortSignal) {
         input: [{ role: "user", content }],
         ...(temperature === null ? {} : { temperature }),
         ...(request.reasoningEffort ? { reasoning: { effort: request.reasoningEffort } } : {}),
+        ...(request.maxOutputTokens ? { max_output_tokens: request.maxOutputTokens } : {}),
+        ...(request.textFormat ? { text: { format: request.textFormat } } : {}),
         store: false,
       }),
       signal,
@@ -60,5 +65,10 @@ export async function generateText(request: Request, signal: AbortSignal) {
   if (!text) {
     throw new Error(parts.find((part) => part.refusal)?.refusal ?? "The model returned no text.");
   }
-  return { text, temperature };
+  return {
+    text,
+    temperature,
+    inputTokens: body.usage?.input_tokens ?? null,
+    outputTokens: body.usage?.output_tokens ?? null,
+  };
 }
